@@ -424,33 +424,33 @@ export class Cell3DScene {
     hexOuter.holes.push(hexHole);
 
     const wallGeo = new THREE.ExtrudeGeometry(hexOuter, {
-      depth: 4.0,
+      depth: 2.8,
       bevelEnabled: true,
-      bevelThickness: 0.16,
-      bevelSize: 0.14,
+      bevelThickness: 0.14,
+      bevelSize: 0.12,
       bevelSegments: 3
     });
     wallGeo.rotateX(Math.PI / 2);
-    wallGeo.translate(0, 1.2, 0);
+    wallGeo.translate(0, 0.45, 0);
 
     const wallMat = new THREE.MeshPhysicalMaterial({
       color: 0x357a40,
-      roughness: 0.45,
+      roughness: 0.42,
       metalness: 0.04,
       transparent: true,
-      opacity: 0.82
+      opacity: 0.58
     });
     const wallMesh = new THREE.Mesh(wallGeo, wallMat);
     wallGroup.add(wallMesh);
 
     // Bottom wall floor
     const floorShape = this._createHexShape(5.45);
-    const floorGeo = new THREE.ExtrudeGeometry(floorShape, { depth: 0.3, bevelEnabled: false });
+    const floorGeo = new THREE.ExtrudeGeometry(floorShape, { depth: 0.28, bevelEnabled: false });
     floorGeo.rotateX(Math.PI / 2);
-    floorGeo.translate(0, -2.8, 0);
+    floorGeo.translate(0, -2.35, 0);
     const floorMesh = new THREE.Mesh(
       floorGeo,
-      new THREE.MeshStandardMaterial({ color: 0x2c6635, roughness: 0.55, transparent: true, opacity: 0.72 })
+      new THREE.MeshStandardMaterial({ color: 0x2c6635, roughness: 0.55, transparent: true, opacity: 0.65 })
     );
     wallGroup.add(floorMesh);
 
@@ -458,8 +458,8 @@ export class Cell3DScene {
       'hucre-ceperi',
       'Hücre Çeperi',
       wallGroup,
-      new THREE.Vector3(-4.8, 1.55, 2.0),
-      new THREE.Vector3(0, 6.2, 14.5)
+      new THREE.Vector3(-4.8, 0.85, 2.0),
+      new THREE.Vector3(0, 7.6, 13.8)
     );
 
     // 2. HÜCRE ZARI (Çeperin hemen içinde ince zar)
@@ -467,19 +467,19 @@ export class Cell3DScene {
     const memOuter = this._createHexShape(4.85);
     const memHole = this._createHexShape(4.65);
     memOuter.holes.push(memHole);
-    const memGeo = new THREE.ExtrudeGeometry(memOuter, { depth: 3.7, bevelEnabled: false });
+    const memGeo = new THREE.ExtrudeGeometry(memOuter, { depth: 2.6, bevelEnabled: false });
     memGeo.rotateX(Math.PI / 2);
-    memGeo.translate(0, 1.05, 0);
+    memGeo.translate(0, 0.35, 0);
     const memMesh = new THREE.Mesh(
       memGeo,
-      new THREE.MeshPhysicalMaterial({ color: 0x2b7a78, roughness: 0.25, transparent: true, opacity: 0.55 })
+      new THREE.MeshPhysicalMaterial({ color: 0x2b7a78, roughness: 0.25, transparent: true, opacity: 0.48 })
     );
     memGroup.add(memMesh);
 
     // Cytoplasm translucent base
-    const cytoBaseGeo = new THREE.ExtrudeGeometry(this._createHexShape(4.62), { depth: 3.3, bevelEnabled: false });
+    const cytoBaseGeo = new THREE.ExtrudeGeometry(this._createHexShape(4.62), { depth: 2.3, bevelEnabled: false });
     cytoBaseGeo.rotateX(Math.PI / 2);
-    cytoBaseGeo.translate(0, 0.75, 0);
+    cytoBaseGeo.translate(0, 0.1, 0);
     const cytoBase = new THREE.Mesh(
       cytoBaseGeo,
       new THREE.MeshPhysicalMaterial({

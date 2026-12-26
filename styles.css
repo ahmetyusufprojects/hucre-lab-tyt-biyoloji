@@ -1035,9 +1035,36 @@ button {
 /* ==========================================================================
    RESPONSIVE (iPad Portrait & Smaller Tablets)
    ========================================================================== */
+@media (max-width: 1420px) {
+  .pencil-dock {
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .dock-btn {
+    padding: 0 8px;
+    height: 36px;
+  }
+  .dock-btn span {
+    display: none;
+  }
+  .palm-btn span {
+    display: inline;
+    font-size: 11px;
+  }
+  .swatch {
+    width: 20px;
+    height: 20px;
+  }
+  .dock-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 @media (max-width: 1060px) {
   .brand-sub,
-  .top-icon-btn .btn-label {
+  .top-icon-btn .btn-label,
+  .palm-btn span {
     display: none;
   }
   :root {
