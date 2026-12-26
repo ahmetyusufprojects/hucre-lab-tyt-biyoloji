@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="TYT Biyoloji Bitki ve Hayvan Hücresi 3D İnteraktif Organel Simülatörü — iPad ve Apple Pencil çizim destekli ders anlatım aracı." />
+  <title>HücreLab 3D · TYT Biyoloji Organel Simülatörü</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ÜST KONTROL ÇUBUĞU -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9.5"/>
+              <circle cx="11" cy="11" r="3.5"/>
+              <circle cx="16.5" cy="15.5" r="1.5" fill="currentColor"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1>HücreLab <span>3D</span></h1>
+            <span class="brand-sub">TYT Biyoloji</span>
+          </div>
+        </div>
+
+        <nav class="cell-switcher" aria-label="Hücre Tipi Seçimi">
+          <button type="button" class="seg-btn is-active" id="btn-cell-animal" data-cell="animal">Hayvan Hücresi</button>
+          <button type="button" class="seg-btn" id="btn-cell-plant" data-cell="plant">Bitki Hücresi</button>
+          <button type="button" class="seg-btn" id="btn-cell-compare" data-cell="compare">TYT Farklar</button>
+        </nav>
+      </div>
+
+      <!-- SIRALI DERS ANLATIM STEPPER -->
+      <div class="lesson-stepper" id="lesson-stepper" aria-label="Sıralı Organel Anlatımı">
+        <button type="button" class="step-nav-btn" id="btn-prev-org" title="Önceki Organel" aria-label="Önceki Organel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="step-indicator">
+          <span class="step-count" id="step-count">Genel Bakış</span>
+          <strong class="step-name" id="step-name">Organel Seçin veya İlerleyin</strong>
+        </div>
+        <button type="button" class="step-nav-btn" id="btn-next-org" title="Sonraki Organel" aria-label="Sonraki Organel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="top-icon-btn is-active" id="btn-toggle-labels" title="Etiketleri Göster / Gizle (Sözlü Modu)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          <span class="btn-label">Etiketler</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="btn-toggle-sim" title="3D Biyolojik Süreç Simülasyonu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span class="btn-label">Simülasyon</span>
+        </button>
+        <button type="button" class="top-icon-btn" id="btn-toggle-theme" title="Açık / Koyu Tahta Modu" aria-label="Tema Değiştir">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" class="top-icon-btn is-active" id="btn-toggle-drawer" title="TYT Bilgi Panelini Aç/Kapat" aria-label="Bilgi Paneli">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ANA ÇALIŞMA ALANI -->
+    <main class="workspace">
+      <!-- 3D HÜCRE SAHNESİ + APPLE PENCIL ÇİZİM KATMANI -->
+      <section class="stage-section" id="stage-section" aria-label="3D Hücre Simülasyon Sahnesi">
+        <div class="viewport-3d" id="viewport-3d"></div>
+        <div class="labels-3d-layer" id="labels-3d-layer"></div>
+
+        <!-- Apple Pencil Çizim Katmanları -->
+        <canvas id="drawing-canvas" class="drawing-canvas" aria-label="Apple Pencil Çizim Katmanı"></canvas>
+        <canvas id="laser-canvas" class="laser-canvas" aria-hidden="true"></canvas>
+
+        <!-- Üst Sol Durum & 3D Kamera Kontrolleri -->
+        <div class="stage-hud-top">
+          <div class="mode-pill" id="mode-status-pill">
+            <span class="status-dot"></span>
+            <span id="mode-status-text">3D Gezinme · Apple Pencil değince otomatik çizer</span>
+          </div>
+          <div class="camera-controls" aria-label="3D Kamera Kontrolleri">
+            <button type="button" class="cam-btn" id="btn-cam-rotate" title="Otomatik 360° Döndür">360°</button>
+            <button type="button" class="cam-btn" id="btn-cam-zoom-in" title="Yakınlaş">+</button>
+            <button type="button" class="cam-btn" id="btn-cam-zoom-out" title="Uzaklaş">−</button>
+            <button type="button" class="cam-btn" id="btn-cam-reset" title="Kamerayı Sıfırla">Sıfırla</button>
+          </div>
+        </div>
+
+        <!-- Süreç Simülasyonu Kontrol Şeridi (Gizli, Simülasyon açılınca görünür) -->
+        <div class="sim-bar is-hidden" id="sim-bar">
+          <div class="sim-tabs" id="sim-tabs"></div>
+          <div class="sim-narration" id="sim-narration"></div>
+        </div>
+
+        <!-- ALT YÜZEN APPLE PENCIL ÇİZİM ARAÇ ÇUBUĞU -->
+        <div class="pencil-dock" id="pencil-dock" role="toolbar" aria-label="Apple Pencil Çizim Araçları">
+          <!-- Gezin / Çiz Ana Mod -->
+          <div class="dock-group">
+            <button type="button" class="dock-btn is-active" id="tool-navigate" data-mode="navigate" title="3D Döndür & Organel Seç">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+              <span>3D Seç</span>
+            </button>
+            <button type="button" class="dock-btn" id="tool-pen" data-tool="pen" title="Kalem (Basınç Duyarlı)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              <span>Kalem</span>
+            </button>
+            <button type="button" class="dock-btn" id="tool-highlighter" data-tool="highlighter" title="Fosforlu Kalem">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+              <span>Fosforlu</span>
+            </button>
+            <button type="button" class="dock-btn" id="tool-arrow" data-tool="arrow" title="Ok Çiz">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>
+              <span>Ok</span>
+            </button>
+            <button type="button" class="dock-btn" id="tool-laser" data-tool="laser" title="Lazer İşaretçi (Sönen İz)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12"/></svg>
+              <span>Lazer</span>
+            </button>
+            <button type="button" class="dock-btn" id="tool-eraser" data-tool="eraser" title="Silgi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11.4 20"/></svg>
+              <span>Silgi</span>
+            </button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <!-- Renk Paleti -->
+          <div class="dock-group color-group" aria-label="Mürekkep Rengi">
+            <button type="button" class="swatch is-active" data-color="#D92D20" style="--swatch:#D92D20" title="Kırmızı"></button>
+            <button type="button" class="swatch" data-color="#1D4ED8" style="--swatch:#1D4ED8" title="Mavi"></button>
+            <button type="button" class="swatch" data-color="#15803D" style="--swatch:#15803D" title="Yeşil"></button>
+            <button type="button" class="swatch" data-color="#D97706" style="--swatch:#D97706" title="Turuncu"></button>
+            <button type="button" class="swatch" data-color="#111827" style="--swatch:#111827" title="Siyah"></button>
+            <button type="button" class="swatch" data-color="#FFFFFF" style="--swatch:#FFFFFF" title="Beyaz (Koyu Tahta)"></button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <!-- Kalınlık & Avuç İçi Reddi & İşlemler -->
+          <div class="dock-group">
+            <button type="button" class="size-btn" data-size="2.5" title="İnce"><span style="width:5px;height:5px"></span></button>
+            <button type="button" class="size-btn is-active" data-size="4.5" title="Orta"><span style="width:9px;height:9px"></span></button>
+            <button type="button" class="size-btn" data-size="8" title="Kalın"><span style="width:13px;height:13px"></span></button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-group">
+            <button type="button" class="dock-btn palm-btn" id="btn-palm-rejection" title="Avuç İçi Reddi: Sadece Apple Pencil çizsin">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              <span>Sadece Kalem</span>
+            </button>
+            <button type="button" class="dock-icon-btn" id="btn-undo" title="Geri Al" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            </button>
+            <button type="button" class="dock-icon-btn" id="btn-redo" title="İleri Al" disabled>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            </button>
+            <button type="button" class="dock-icon-btn danger" id="btn-clear" title="Çizimleri Temizle">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+            <button type="button" class="dock-icon-btn" id="btn-export-png" title="Notlu Ekran Görüntüsü Kaydet (PNG)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TYT KARŞILAŞTIRMA GÖRÜNÜMÜ -->
+      <section class="compare-section is-hidden" id="compare-section" aria-label="Bitki ve Hayvan Hücresi TYT Karşılaştırması">
+        <div class="compare-inner">
+          <div class="compare-header">
+            <div>
+              <h2>Bitki ve Hayvan Hücresi · TYT Karşılaştırma Tablosu</h2>
+              <p>ÖSYM sınavlarında en sık sorgulanan yapısal farklar ve zar sınıflandırması</p>
+            </div>
+            <div class="compare-actions">
+              <button type="button" class="primary-btn" id="btn-back-animal">3D Hayvan Hücresine Dön</button>
+              <button type="button" class="secondary-btn" id="btn-back-plant">3D Bitki Hücresine Dön</button>
+            </div>
+          </div>
+
+          <div class="membrane-summary-grid">
+            <div class="mem-card zarsiz">
+              <h3>Zarsız Organeller</h3>
+              <p>Ribozom · Sentrozom</p>
+              <span>Ribozom tüm canlılarda (prokaryot + ökaryot) ortaktır.</span>
+            </div>
+            <div class="mem-card tek-zarli">
+              <h3>Tek Zarlı Organeller</h3>
+              <p>ER · Golgi · Lizozom · Koful · Peroksizom</p>
+              <span>Yalnızca ökaryot hücrelerde bulunur.</span>
+            </div>
+            <div class="mem-card cift-zarli">
+              <h3>Çift Zarlı Organeller</h3>
+              <p>Mitokondri · Plastitler (Kloro / Kromo / Löko)</p>
+              <span>Kendi halkasal DNA, RNA ve ribozomlarına sahiptirler.</span>
+            </div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Özellik / Yapı</th>
+                  <th>Hayvan Hücresi</th>
+                  <th>Bitki Hücresi</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ TYT BİYOLOJİ ANLATIM PANELİ -->
+      <aside class="info-drawer" id="info-drawer" aria-label="TYT Biyoloji Organel Bilgi Paneli">
+        <div class="drawer-tabs">
+          <button type="button" class="drawer-tab is-active" data-tab="card" id="tab-card">Anlatım Kartı</button>
+          <button type="button" class="drawer-tab" data-tab="list" id="tab-list">Organel Listesi</button>
+        </div>
+
+        <div class="drawer-body" id="drawer-card-view">
+          <!-- Dinamik olarak doldurulur -->
+        </div>
+
+        <div class="drawer-body is-hidden" id="drawer-list-view">
+          <!-- Gruplu organel listesi -->
+        </div>
+
+        <div class="drawer-footer">
+          <button type="button" class="footer-step-btn" id="drawer-prev-btn">← Önceki</button>
+          <button type="button" class="footer-step-btn primary" id="drawer-next-btn">Sonraki Organel →</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
